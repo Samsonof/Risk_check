@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client Risk Score MVP</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="Основная навигация">
+        <div class="brand">
+          <div class="brand-mark">RS</div>
+          <div>
+            <strong>RiskOps</strong>
+            <span data-i18n="brandSubtitle">MVP broker control</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span class="nav-icon">D</span>
+            <span data-i18n="navDashboard">Дашборд</span>
+          </button>
+          <button class="nav-item" data-view="queue" type="button">
+            <span class="nav-icon">Q</span>
+            <span data-i18n="navQueue">Очередь риска</span>
+          </button>
+          <button class="nav-item" data-view="client" type="button">
+            <span class="nav-icon">C</span>
+            <span data-i18n="navClient">Клиент 360</span>
+          </button>
+          <button class="nav-item" data-view="withdrawals" type="button">
+            <span class="nav-icon">W</span>
+            <span data-i18n="navWithdrawals">Выводы</span>
+          </button>
+          <button class="nav-item" data-view="blocks" type="button">
+            <span class="nav-icon">B</span>
+            <span data-i18n="navBlocks">Блокировки</span>
+          </button>
+          <button class="nav-item" data-view="rules" type="button">
+            <span class="nav-icon">R</span>
+            <span data-i18n="navRules">Правила</span>
+          </button>
+          <button class="nav-item" data-view="access" type="button">
+            <span class="nav-icon">A</span>
+            <span data-i18n="navAccess">Доступы</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="tiny-label" data-i18n="roleLabel">Текущая роль</span>
+          <select id="roleSelect" class="role-select" aria-label="Текущая роль">
+            <option value="superadmin">Super Admin</option>
+            <option value="compliance">Compliance Lead</option>
+            <option value="risk">Risk Manager</option>
+            <option value="finance">Finance Ops</option>
+            <option value="support">Support Read Only</option>
+          </select>
+          <span class="tiny-label stacked-label" data-i18n="languageLabel">Язык интерфейса</span>
+          <select id="languageSelect" class="role-select" aria-label="Язык интерфейса">
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" data-i18n="eyebrow">Внутренний мониторинг клиентов</p>
+            <h1 id="pageTitle">Дашборд риска</h1>
+          </div>
+          <div class="topbar-actions">
+            <label class="search">
+              <span data-i18n="searchLabel">Поиск</span>
+              <input id="searchInput" type="search" placeholder="ID, email, карта, IP" />
+            </label>
+            <button class="secondary-action" type="button" data-view-shortcut="queue" data-i18n="newAlerts">Новые алерты</button>
+            <button class="primary-action" type="button" data-view-shortcut="withdrawals" data-i18n="reviewWithdrawal">Проверить вывод</button>
+          </div>
+        </header>
+
+        <section id="dashboard" class="view active-view" aria-labelledby="pageTitle">
+          <div class="friendly-hero" id="dashboardHero"></div>
+          <div class="metric-grid" id="metricGrid"></div>
+          <div class="dashboard-grid">
+            <section class="panel wide">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="investigationQueue">Очередь расследований</h2>
+                  <p data-i18n="investigationQueueHint">Приоритет считается по риску, сумме вывода и критичности алертов.</p>
+                </div>
+                <span class="pill danger">12 critical</span>
+              </div>
+              <div class="queue-list" id="dashboardQueue"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="triggerExamples">Примеры триггеров</h2>
+                  <p data-i18n="triggerExamplesHint">То, что нужно быстро увидеть ответственному.</p>
+                </div>
+              </div>
+              <div class="trigger-cards" id="dashboardTriggers"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="queue" class="view">
+          <div class="split-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="caseList">Список кейсов</h2>
+                  <p data-i18n="caseListHint">Фильтр применяется к ID, имени, email, IP и платежным данным.</p>
+                </div>
+                <span class="pill warning">Live</span>
+              </div>
+              <div class="case-table" id="caseTable"></div>
+            </section>
+
+            <aside class="panel detail-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 id="selectedName">Клиент</h2>
+                  <p id="selectedMeta">Профиль риска</p>
+                </div>
+                <span id="selectedRiskPill" class="pill danger">High</span>
+              </div>
+              <div class="score-ring" id="selectedScore">86</div>
+              <div class="detail-grid" id="selectedDetails"></div>
+              <div class="action-row">
+                <button class="secondary-action" type="button" data-i18n="assign">Назначить</button>
+                <button class="primary-action" type="button" data-view-shortcut="withdrawals" data-i18n="openDecision">Открыть решение</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="client" class="view">
+          <div id="clientProfile"></div>
+        </section>
+
+        <section id="withdrawals" class="view">
+          <div class="decision-layout">
+            <section class="panel decision-queue-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 data-i18n="clientsForDecision">Клиенты на решение</h2>
+                  <p data-i18n="clientsForDecisionHint">Выберите заявку, проверьте красные флаги и примите решение.</p>
+                </div>
+                <span class="pill warning">Manual review</span>
+              </div>
+              <div class="decision-list" id="withdrawalCaseList"></div>
+            </section>
+
+            <section class="decision-stack">
+              <div id="decisionDossier"></div>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2 data-i18n="decisionOwners">Ответственные за решение</h2>
+                    <p data-i18n="decisionOwnersHint">Каждая роль видит свой фокус проверки перед approve/reject.</p>
+                  </div>
+                  <span class="pill neutral">Maker-checker</span>
+                </div>
+                <div class="approval-grid" id="approvalGrid"></div>
+                <div class="decision-bar">
+                  <div>
+                    <strong id="approvalState">Ожидает 3 одобрения</strong>
+                    <span id="approvalNote">Super Admin может выполнить override без лимита на MVP; действие попадет в audit log.</span>
+                  </div>
+                  <div class="action-row">
+                    <button class="secondary-action" id="rejectWithdrawal" type="button" data-i18n="reject">Отклонить</button>
+                    <button class="primary-action" id="approveWithdrawal" type="button" data-i18n="approveRole">Одобрить ролью</button>
+                    <button class="danger-action" id="overrideWithdrawal" type="button">Super override</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2 data-i18n="auditTrail">Аудит действий</h2>
+                    <p data-i18n="auditTrailHint">Неизменяемый журнал для расследований и регуляторной проверки.</p>
+                  </div>
+                </div>
+                <ol class="audit-list" id="auditList"></ol>
+              </section>
+            </section>
+          </div>
+        </section>
+
+        <section id="blocks" class="view">
+          <div id="blocksContent"></div>
+        </section>
+
+        <section id="rules" class="view">
+          <div id="rulesContent"></div>
+        </section>
+
+        <section id="access" class="view">
+          <div id="accessContent"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
